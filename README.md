@@ -1,6 +1,5 @@
 # Pathology foundation models for lupus nephritis glomerulus classification
 
-Code for the paper
 
 > **Pathology Foundation Models Outperform Conventional Deep Learning Architectures in Classifying Lupus Glomerulonephritis: A Multicenter, Multistain Benchmark.** *Kidney International* (submitted).
 
@@ -15,7 +14,6 @@ The repository contains the full pipeline, from the image data to every figure a
 - [Pipeline overview](#pipeline-overview)
 - [Running the experiments](#running-the-experiments)
 - [Summary tables, figures and tables](#summary-tables-figures-and-tables)
-- [Where each paper item comes from](#where-each-paper-item-comes-from)
 - [Data and model availability](#data-and-model-availability)
 - [Citation and license](#citation-and-license)
 
@@ -121,20 +119,7 @@ bash scripts/build_figures_and_tables.sh      # stage 4: results/ -> output/
 
 Single items can be rebuilt with their own script, for example `python analysis/figures/fig1_threshold_performance.py` or `python analysis/tables/encoder_tables.py`. The figures use Liberation Sans, which is bundled in `analysis/figures/fonts/`.
 
-## Where each paper item comes from
 
-| Paper item | Script | Input |
-|---|---|---|
-| Figure 1 | `analysis/figures/fig1_threshold_performance.py` | `results/benchmark/` |
-| Figure 2 | `analysis/figures/fig2_discrimination.py` | `results/benchmark/` |
-| Figure 3 | `analysis/figures/fig3_calibration_uncertainty.py` | `results/calibration/` |
-| Figure 4 | `analysis/figures/fig4_robustness.py` | `results/robustness/`, `results/resolution/`, `results/stain/` |
-| Figure 5 | `analysis/figures/fig5_adaptation.py` | `results/adaptation/` |
-| Figure 6 | `analysis/figures/fig6_computational_cost.py` | `results/cost/` |
-| Figure 7 | `analysis/figures/fig7_data_efficiency.py` | `results/data_efficiency/` |
-| Table 1, Supplementary Tables S2-S3 | `analysis/tables/encoder_tables.py` | `results/benchmark/` |
-| Supplementary Tables S1, S4-S8 | `analysis/tables/supplementary_tables.py` | `results/` |
-| Supplementary Figures S1-S25 | `analysis/figures/supplementary/` | `results/` |
 
 ## Data and model availability
 
