@@ -1,7 +1,7 @@
 # Models
 
 No weights are distributed with this repository. Several pathology FMs are gated on Hugging Face: accept each
-model's licence on its model page, download the weights yourself, and do not redistribute them.
+model's licence on its model page, download the weights.
 
 ## The 23 encoders
 
