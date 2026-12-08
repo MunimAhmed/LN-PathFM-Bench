@@ -1,0 +1,83 @@
+# Adaptation strategies: per-method configuration (fixed a priori, no tuning).
+# Identical for all 11 pathology FMs. The 12 held-out biopsies are never used for
+# configuration choice or checkpoint selection. Sources are cited next to each setting.
+#
+# Shared by every method (the benchmark recipe, analysis/benchmark/protocol.py):
+#   data         one train/validation split: the FM's best development fold (best_fold.json; 44 train / 22 validation
+#                biopsies) of the 66 development biopsies; test = the 12 held-out biopsies
+#                (runs/benchmark/configs/fold_splits.json), seed 42
+#   head         MLP head (BatchNorm, dropout 0.3), newly initialized, trained in every method
+#   head LR      1e-3 (AdamW, weight decay 1e-4)
+#   loss         total cross-entropy (CE 1 + reverse CE 1), no class weighting
+#   augmentation moderate; batch 32 x accumulation 4 (effective 128)
+#   schedule     cosine with 5% warmup, 30 epochs max, early stopping patience 8 on
+#                development-fold balanced accuracy; best-dev-BA epoch is the checkpoint
+#   precision    mixed (fp16 autocast), gradient clipping as in the shared recipe
+#   gradient checkpointing  off for every method (as in the benchmark)
+methods:
+  frozen:
+    description: Linear probing = frozen encoder, MLP head trained (shared-recipe head).
+    trainable: head only
+  partial:
+    description: Last-N blocks fine-tuned; N = depth chosen by the dev-only rule
+      (max development BA, ties within 0.005 go to the shallower depth).
+    trainable: last N transformer blocks + head
+    encoder_lr: 3.0e-5          # shared recipe, layer-wise LR decay 0.85
+  full:
+    description: All transformer blocks fine-tuned (same code path as partial with N = n_blocks).
+    trainable: all transformer blocks + head
+    encoder_lr: 3.0e-5          # shared recipe, layer-wise LR decay 0.85
+  layernorm:
+    description: LayerNorm-only tuning (LN-Tune). Affine weight and bias of every
+      LayerNorm on the vision path (norm1/norm2 of each block, the final encoder norm;
+      for CONCH also the contrastive attention-pool norms used by encode_image).
+      CONCH text-tower and caption-pool norms are excluded (not on the image path).
+    trainable: vision-path LayerNorm weight/bias + head
+    lr: 1.0e-3                  # Basu et al. AAAI 2024; Mai et al. 2024 (LN tuning uses high LR)
+    weight_decay: 0.0           # no decay on normalisation parameters (Zhao et al. ICLR 2024 used WD 0)
+    layerwise_lr_decay: none
+  bitfit:
+    description: BitFit - every bias term on the vision path (all nn.Linear biases,
+      including q/k/v, attention output and MLP, plus LayerNorm biases) and the head are
+      trained; all weights stay frozen. CONCH text-tower and caption-pool parameters are
+      excluded (not on the image path), as for LayerNorm-only.
+    trainable: vision-path bias terms + head
+    lr: 1.0e-3                  # Ben Zaken et al. ACL 2022 (search 1e-4..1e-3); vision PEFT baselines use 1e-3 (Jia et al. ECCV 2022; Mai et al. 2024)
+    weight_decay: 0.0           # no decay on bias terms (as for LayerNorm-only)
+    layerwise_lr_decay: none
+  lora:
+    description: LoRA on every transformer block; frozen base weights.
+    trainable: low-rank A/B + head
+    rank: 16                    # Ammeling et al. 2025 (same FMs: Phikon, UNI, Virchow2, H-optimus-0, Prov-GigaPath)
+    alpha: 16                   # scaling alpha/r = 1 (Ammeling et al.; THUNDER, Marza et al. 2025)
+    dropout: 0.1                # Ammeling et al. 2025
+    targets: [q, k, v, proj, mlp]   # q,k,v, attention output projection, MLP in/out (Ammeling et al.; Banerjee et al. 2025)
+    fused_qkv: separate low-rank pair per q/k/v slice of timm attn.qkv (equivalent to
+      adapting separate q/k/v projections, as in the HF Dinov2 models)
+    swiglu_mlp: both MLP linears adapted (timm fc1/fc2; HF weights_in/weights_out)
+    lr: 1.0e-4                  # Ammeling et al. 2025
+    weight_decay: 1.0e-4        # shared-recipe weight decay
+    layerwise_lr_decay: none
+  dora:
+    description: Weight-decomposed LoRA (DoRA). Same rank, targets and schedule as LoRA
+      (Liu et al. ICML 2024 - DoRA reuses the LoRA configuration). Magnitude vector per
+      output row initialised to ||W0||_row; norm detached (Liu et al. Sec. 4.3; HF peft).
+    trainable: low-rank A/B + magnitude vectors + head
+    rank: 16
+    alpha: 16
+    dropout: 0.1
+    targets: [q, k, v, proj, mlp]
+    lr: 1.0e-4
+    weight_decay: 1.0e-4
+    layerwise_lr_decay: none
+tuning:
+  performed: false
+  rationale: Configurations fixed a priori from the literature and identical across
+    FMs, so no method receives a larger search budget than another.
+micro_batch:
+  default: 32
+  oom_fallback: 8               # x 16 accumulation, effective batch unchanged (128); used where the GPU smoke test ran
+                                # out of memory: DoRA on UNI2-h, Virchow2, H-Optimus-0, Prov-GigaPath, Midnight; LoRA on
+                                # H-Optimus-0 and Midnight. Recorded per run.
+trainable_scope: vision_path    # LayerNorm-only / BitFit include the final norm, patch-embedding bias and (CONCH) pooling
+                                # norms; set AB_TRAINABLE_SCOPE=blocks to restrict to transformer blocks (not used)

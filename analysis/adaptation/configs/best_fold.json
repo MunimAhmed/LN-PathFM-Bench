@@ -1,0 +1,116 @@
+{
+  "rule": "per FM: the development fold (of the 3 biopsy-grouped inner folds) with the highest validation BA for the model at its selected depth; ties -> lower fold number. Development data only; held-out never used.",
+  "source": "runs/benchmark/metrics/depth_probe/<fm>_d<depth>_inner.json",
+  "fms": {
+    "uni2": {
+      "selected_depth": 8,
+      "n_blocks": 24,
+      "best_fold": 2,
+      "val_ba_by_fold": {
+        "1": 0.8308,
+        "2": 0.8695,
+        "3": 0.8568
+      }
+    },
+    "virchow2": {
+      "selected_depth": 18,
+      "n_blocks": 32,
+      "best_fold": 2,
+      "val_ba_by_fold": {
+        "1": 0.83,
+        "2": 0.8793,
+        "3": 0.8648
+      }
+    },
+    "hoptimus": {
+      "selected_depth": 28,
+      "n_blocks": 40,
+      "best_fold": 3,
+      "val_ba_by_fold": {
+        "1": 0.8526,
+        "2": 0.8606,
+        "3": 0.8646
+      }
+    },
+    "prov_gigapath": {
+      "selected_depth": 36,
+      "n_blocks": 40,
+      "best_fold": 2,
+      "val_ba_by_fold": {
+        "1": 0.82,
+        "2": 0.8416,
+        "3": 0.8334
+      }
+    },
+    "midnight": {
+      "selected_depth": 26,
+      "n_blocks": 40,
+      "best_fold": 2,
+      "val_ba_by_fold": {
+        "1": 0.8433,
+        "2": 0.8619,
+        "3": 0.8484
+      }
+    },
+    "gpfm": {
+      "selected_depth": 10,
+      "n_blocks": 24,
+      "best_fold": 2,
+      "val_ba_by_fold": {
+        "1": 0.8489,
+        "2": 0.8567,
+        "3": 0.8484
+      }
+    },
+    "mstar": {
+      "selected_depth": 8,
+      "n_blocks": 24,
+      "best_fold": 1,
+      "val_ba_by_fold": {
+        "1": 0.8443,
+        "2": 0.8312,
+        "3": 0.8211
+      }
+    },
+    "phikon": {
+      "selected_depth": 14,
+      "n_blocks": 24,
+      "best_fold": 2,
+      "val_ba_by_fold": {
+        "1": 0.7304,
+        "2": 0.7992,
+        "3": 0.7657
+      }
+    },
+    "hibou": {
+      "selected_depth": 6,
+      "n_blocks": 24,
+      "best_fold": 2,
+      "val_ba_by_fold": {
+        "1": 0.8432,
+        "2": 0.8692,
+        "3": 0.8342
+      }
+    },
+    "conch": {
+      "selected_depth": 10,
+      "n_blocks": 12,
+      "best_fold": 2,
+      "val_ba_by_fold": {
+        "1": 0.8198,
+        "2": 0.8667,
+        "3": 0.8409
+      }
+    },
+    "glopath": {
+      "selected_depth": 10,
+      "n_blocks": 12,
+      "best_fold": 2,
+      "val_ba_by_fold": {
+        "1": 0.7944,
+        "2": 0.7971,
+        "3": 0.7748
+      }
+    }
+  }
+}

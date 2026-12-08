@@ -1,0 +1,49 @@
+# Patient image data and anything per glomerulus stay on the cluster; only aggregate tables are public.
+/data/*
+!/data/README.md
+*.hdf5
+*.h5
+*.npz
+*.npy
+*.pkl
+*.csv.gz
+*per_glomerulus*
+
+# Pretrained weights (licensed) and fine-tuned checkpoints
+/checkpoints/
+/models/
+/hf_cache/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+
+# Generated outputs: experiment runs, summary tables, figures and LaTeX tables are rebuilt by the pipeline
+/results/
+/output/
+/runs/
+/logs/
+/metrics/
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.svg
+*.pdf
+
+# Environments, caches, editors
+/.train_env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.cache*/
+.ipynb_checkpoints/
+*.log
+.nfs*
+.idea/
+.vscode/
+.DS_Store
